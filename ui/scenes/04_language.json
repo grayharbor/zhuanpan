@@ -1,0 +1,131 @@
+{
+  "screen": "language",
+  "w": 480,
+  "h": 480,
+  "screen_bg": "#0B0B0B",
+  "font": "../fonts/FactoryUI-Regular.otf",
+  "default_font_size": 24,
+  "swipe": false,
+  "objects": [
+    {
+      "type": "layer",
+      "parent": -1,
+      "x": {"default": 0, "min": -8, "max": 8},
+      "y": {"default": 0, "min": 0, "max": 16},
+      "w": 480,
+      "h": 480,
+      "name": "welcome_page",
+      "hidden": false
+    },
+    {
+      "type": "image",
+      "parent": 0,
+      "x": 180,
+      "y": 72,
+      "w": 120,
+      "h": 120,
+      "image": "../assets/hero_vibe-120.png",
+      "codec": "lossless"
+    },
+    {
+      "type": "label",
+      "parent": 0,
+      "x": 24,
+      "y": 212,
+      "w": 432,
+      "h": 40,
+      "text": "Choose Your Language",
+      "font": "../fonts/FactoryUI-Bold.otf",
+      "font_size": 28,
+      "fg_color": "#F3F3F3",
+      "text_align": "center",
+      "font_charset": "Choose Your Language"
+    },
+    {
+      "type": "label",
+      "parent": 0,
+      "x": 24,
+      "y": 260,
+      "w": 432,
+      "h": 40,
+      "text": "选择语言",
+      "font": "../fonts/FactoryUI-Regular.otf",
+      "font_size": 28,
+      "fg_color": "#B4B4B4",
+      "text_align": "center",
+      "font_charset": "选择语言"
+    },
+    {
+      "type": "button",
+      "parent": 0,
+      "x": 24,
+      "y": 320,
+      "w": 210,
+      "h": 88,
+      "bg_color": "#00000000",
+      "callback": "language_en",
+      "radius": 20
+    },
+    {
+      "type": "container",
+      "parent": 4,
+      "x": 0,
+      "y": 0,
+      "w": 210,
+      "h": 88,
+      "bg_color": "#242424",
+      "radius": 20
+    },
+    {
+      "type": "label",
+      "parent": 4,
+      "x": 8,
+      "y": 0,
+      "w": 194,
+      "h": 88,
+      "text": "English",
+      "font": "../fonts/FactoryUI-Regular.otf",
+      "font_size": 24,
+      "fg_color": "#F3F3F3",
+      "text_align": "center",
+      "callback": "language_en",
+      "font_charset": "English"
+    },
+    {
+      "type": "button",
+      "parent": 0,
+      "x": 246,
+      "y": 320,
+      "w": 210,
+      "h": 88,
+      "bg_color": "#00000000",
+      "callback": "language_zh",
+      "radius": 20
+    },
+    {
+      "type": "container",
+      "parent": 7,
+      "x": 0,
+      "y": 0,
+      "w": 210,
+      "h": 88,
+      "bg_color": "#242424",
+      "radius": 20
+    },
+    {
+      "type": "label",
+      "parent": 7,
+      "x": 8,
+      "y": 0,
+      "w": 194,
+      "h": 88,
+      "text": "简体中文",
+      "font": "../fonts/FactoryUI-Regular.otf",
+      "font_size": 24,
+      "fg_color": "#F3F3F3",
+      "text_align": "center",
+      "callback": "language_zh",
+      "font_charset": "简体中文"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "screen":"splash", "w":480, "h":480, "screen_bg":"#202B3D", "font":"../fonts/NotoSansSC-Regular.ttf", "default_font_size":20, "swipe":false,
+  "objects":[
+    {"type":"rect","parent":-1,"x":92,"y":142,"w":296,"h":196,"radius":48,"bg_color":"#F8F2E8"},
+    {"type":"rect","parent":-1,"x":116,"y":166,"w":248,"h":148,"radius":34,"bg_color":"#F28B62"},
+    {"type":"label","parent":-1,"x":80,"y":187,"w":320,"h":60,"text":"别想了","font_size":52,"fg_color":"#202B3D","text_align":"center","name":"splash_title","bind":"splash_title","bind_target":"text","font_charset_file":"../charset.txt"},
+    {"type":"label","parent":-1,"x":90,"y":258,"w":300,"h":32,"text":"今天交给命运。","font_size":23,"fg_color":"#F8F2E8","text_align":"center","name":"splash_note","bind":"splash_note","bind_target":"text","font_charset_file":"../charset.txt"},
+    {"type":"rect","parent":-1,"x":210,"y":370,"w":60,"h":6,"radius":3,"bg_color":"#F6BF55"}
+  ]
+}

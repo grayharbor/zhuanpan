@@ -1,0 +1,8 @@
+build/
+.gateway/
+managed_components/
+.vscode/
+sdkconfig
+sdkconfig.old
+*.pyc
+.DS_Store
