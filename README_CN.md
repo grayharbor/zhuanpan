@@ -13,11 +13,16 @@ ESP-Mosaico，芯片目标 `esp32s31`。ESP-IDF `>= 6.2`。
 ## 目录
 
 ```text
-main/           应用程序源码
-ui/scenes/      闪屏、首页、抽取、结果和语言场景
-components/     没有额外的本地组件，见 components/README.md
-docs/build.md   编译和安装步骤
-third_party/    锁定版本的 utils 和 BSP 子模块
+main/                          只负责按顺序启动
+components/app_decision/       决策流程、文案、语言和图片切换
+components/app_feedback/       扬声器提示
+components/app_input/          AI 键和 Boot 键
+components/app_board/          显示、触摸、界面资源包和屏幕镜像
+components/app_decision/host/  电脑预览后端
+components/app_decision/test/  文案和语言的电脑测试
+ui/                            场景、图片和字体
+docs/build.md                  编译和安装步骤
+third_party/                   锁定版本的 utils 和 BSP 子模块
 ```
 
 ## 依赖
@@ -84,7 +89,16 @@ POSIX shell 改为 `-DESP_IRIS_PYTHON="$ESP_IRIS_PYTHON"`。
 在本仓库根目录完成一次 `idf.py build` 之后：
 
 ```sh
-python3 third_party/esp-mosaico-utils/mosaico-tools/tools/gsp-sim/run.py ui/scenes/01_home.json --interactive
+python3 third_party/esp-mosaico-utils/mosaico-tools/tools/gsp-sim/run.py --pc-project components/app_decision/host
 ```
+
+文案和语言测试不需要设备：
+
+```sh
+cmake -S components/app_decision/test -B components/app_decision/test/build
+cmake --build components/app_decision/test/build
+```
+
+在该 build 目录里运行 `decision_data_test`。
 
 电脑预览里扬声器、振动和 AI 键不起作用。

@@ -17,11 +17,16 @@ ESP-Mosaico, chip target `esp32s31`. ESP-IDF `>= 6.2`.
 ## Layout
 
 ```text
-main/           application sources
-ui/scenes/      splash, home, draw, result, and language scenes
-components/     no extra local components; see components/README.md
-docs/build.md   build and install steps
-third_party/    pinned utils and BSP submodules
+main/                          startup only
+components/app_decision/       decision flow, copy, language, and art
+components/app_feedback/       speaker cues
+components/app_input/          AI key and Boot key
+components/app_board/          display, touch, UI bundle, and screen mirror
+components/app_decision/host/  PC preview backend
+components/app_decision/test/  host test for copy and language
+ui/                            scenes, pictures, and fonts
+docs/build.md                  build and install steps
+third_party/                   pinned utils and BSP submodules
 ```
 
 ## Dependencies
@@ -94,7 +99,16 @@ Replace `DEVICE_ID` with an id from `ctl devices`.
 After one `idf.py build`, from this repository root:
 
 ```sh
-python3 third_party/esp-mosaico-utils/mosaico-tools/tools/gsp-sim/run.py ui/scenes/01_home.json --interactive
+python3 third_party/esp-mosaico-utils/mosaico-tools/tools/gsp-sim/run.py --pc-project components/app_decision/host
 ```
+
+The copy and language test does not need the device:
+
+```sh
+cmake -S components/app_decision/test -B components/app_decision/test/build
+cmake --build components/app_decision/test/build
+```
+
+Run `decision_data_test` from that build directory.
 
 Speaker, vibration, and the AI key are inert in the PC preview.
