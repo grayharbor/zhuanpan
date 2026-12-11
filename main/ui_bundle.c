@@ -32,20 +32,51 @@ static const uint8_t s_magic[8] = {'M', 'O', 'S', 'G', 'S', 'P', 0, 1};
 static const char *TAG = "ui_bundle";
 static esp_partition_mmap_handle_t s_mmap_handle;
 static esp_gsp_deployable_bundle_t *s_deployable;
+static uint8_t s_hash_chunk[4096];
 
-static esp_err_t verify_bundle_sha256(const uint8_t *bundle, size_t size,
+/* SHA DMA cannot read the flash cache mapping. Hashing that pointer aborts. */
+static esp_err_t verify_bundle_sha256(const esp_partition_t *partition,
+                                      size_t offset, size_t size,
                                       const uint8_t expected[32])
 {
     uint8_t actual[32];
     size_t actual_size = 0;
-    const psa_status_t init_status = psa_crypto_init();
-    const psa_status_t hash_status = init_status == PSA_SUCCESS
-        ? psa_hash_compute(PSA_ALG_SHA_256, bundle, size, actual,
-                           sizeof(actual), &actual_size)
-        : init_status;
-    if (hash_status != PSA_SUCCESS || actual_size != sizeof(actual)) {
-        ESP_LOGE(TAG, "Could not calculate ui_apps SHA-256: %d",
-                 (int)hash_status);
+    psa_hash_operation_t operation = PSA_HASH_OPERATION_INIT;
+    psa_status_t status = psa_crypto_init();
+    if (status != PSA_SUCCESS) {
+        ESP_LOGE(TAG, "Could not start SHA-256: %d", (int)status);
+        return ESP_FAIL;
+    }
+    status = psa_hash_setup(&operation, PSA_ALG_SHA_256);
+    if (status != PSA_SUCCESS) {
+        ESP_LOGE(TAG, "Could not start SHA-256: %d", (int)status);
+        return ESP_FAIL;
+    }
+
+    size_t done = 0;
+    while (done < size) {
+        const size_t chunk = (size - done) > sizeof(s_hash_chunk)
+            ? sizeof(s_hash_chunk)
+            : (size - done);
+        const esp_err_t read_err = esp_partition_read(
+            partition, offset + done, s_hash_chunk, chunk);
+        if (read_err != ESP_OK) {
+            psa_hash_abort(&operation);
+            return read_err;
+        }
+        status = psa_hash_update(&operation, s_hash_chunk, chunk);
+        if (status != PSA_SUCCESS) {
+            psa_hash_abort(&operation);
+            ESP_LOGE(TAG, "Could not calculate ui_apps SHA-256: %d",
+                     (int)status);
+            return ESP_FAIL;
+        }
+        done += chunk;
+    }
+
+    status = psa_hash_finish(&operation, actual, sizeof(actual), &actual_size);
+    if (status != PSA_SUCCESS || actual_size != sizeof(actual)) {
+        ESP_LOGE(TAG, "Could not calculate ui_apps SHA-256: %d", (int)status);
         return ESP_FAIL;
     }
     return memcmp(actual, expected, sizeof(actual)) == 0
@@ -98,8 +129,9 @@ esp_err_t ui_bundle_open(esp_gsp_config_t *out_config)
         return ESP_ERR_INVALID_STATE;
     }
 
-    esp_err_t err = verify_bundle_sha256(bundle, header.bundle_size,
-                                         header.bundle_sha256);
+    esp_err_t err = verify_bundle_sha256(
+        partition, UI_BUNDLE_HEADER_SIZE, header.bundle_size,
+        header.bundle_sha256);
     if (err != ESP_OK) {
         ESP_LOGE(TAG, "ui_apps SHA-256 mismatch");
         goto fail;

@@ -7,6 +7,7 @@
 #include <stdint.h>
 #include "bsp/esp_mosaico.h"
 #include "esp_codec_dev.h"
+#include "nvs.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/queue.h"
 #include "freertos/task.h"
@@ -33,6 +34,29 @@ extern const uint8_t gogogo_departure_pcm_start[]
     asm("_binary_gogogo_departure_pcm_start");
 extern const uint8_t gogogo_departure_pcm_end[]
     asm("_binary_gogogo_departure_pcm_end");
+
+/* Speaker level lives in nvs/device_prefs/volume. Missing or out of 0–100
+ * becomes 80 and is written back. This is not a vibe_prefs key. */
+static int load_output_volume(void)
+{
+    nvs_handle_t handle;
+    uint32_t volume = 80;
+    if (nvs_open_from_partition("nvs", "device_prefs", NVS_READWRITE, &handle) != ESP_OK) {
+        return 80;
+    }
+    uint32_t stored = 0;
+    const esp_err_t err = nvs_get_u32(handle, "volume", &stored);
+    if (err != ESP_OK || stored > 100) {
+        volume = 80;
+        if (nvs_set_u32(handle, "volume", volume) == ESP_OK) {
+            (void)nvs_commit(handle);
+        }
+    } else {
+        volume = stored;
+    }
+    nvs_close(handle);
+    return (int)volume;
+}
 
 static void play_ding(void)
 {
@@ -123,6 +147,7 @@ static void feedback_task(void *arg)
 void decision_feedback_init(void)
 {
     if (s_queue) return;
+    const int volume = load_output_volume();
     s_motor_ready = bsp_motor_init() == ESP_OK;
     if (s_motor_ready) (void)bsp_motor_set(false);
     s_speaker = bsp_audio_codec_speaker_init();
@@ -131,7 +156,7 @@ void decision_feedback_init(void)
         if (esp_codec_dev_open(s_speaker, &info) != ESP_CODEC_DEV_OK) s_speaker = NULL;
         /* Leave ample headroom for the short, dense clock voice while making
          * it comfortably audible in a normal room. */
-        else (void)esp_codec_dev_set_out_vol(s_speaker, 85);
+        else (void)esp_codec_dev_set_out_vol(s_speaker, volume);
     }
     s_queue = xQueueCreate(10, sizeof(feedback_event_t));
     if (s_queue) (void)xTaskCreate(feedback_task, "decision_fx", 3072, NULL, 4, NULL);

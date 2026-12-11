@@ -49,15 +49,6 @@ static const char *tr(const char *zh, const char *en)
     return decision_locale_is_english() ? en : zh;
 }
 
-/* Saved lang is kept for the next screen, but every boot must ask again. */
-static bool s_lang_picked;
-
-static bool language_ready(void)
-{
-    const int lang = decision_locale_current();
-    return s_lang_picked && (lang == 1 || lang == 2);
-}
-
 typedef struct {
     esp_gsp_handle_t ui;
     void *timer;
@@ -318,7 +309,6 @@ static void move_cards(esp_gsp_handle_t ui, int32_t track_x, bool force_all)
 
 static void show_home(esp_gsp_handle_t ui)
 {
-    if (!language_ready()) return;
     destroy_cards(ui);
     s_ui.spinning = false;
     s_ui.settling = false;
@@ -605,10 +595,7 @@ static void apply_splash_text(esp_gsp_handle_t ui)
 static void choose_language(esp_gsp_handle_t ui, int lang)
 {
     if (!decision_locale_save(lang)) return;
-    s_lang_picked = true;
-    s_ui.splash = true;
-    s_ui.splash_elapsed_ms = 0;
-    remember(esp_gsp_goto_scene(ui, SCENE_SPLASH, ESP_GSP_NO_TRANSITION));
+    show_home(ui);
 }
 
 static void on_event(esp_gsp_handle_t ui, const esp_gsp_event_t *event, void *ctx)
@@ -699,9 +686,9 @@ esp_gsp_err_t decision_ui_init(esp_gsp_handle_t ui)
     if (!ui) return ESP_GSP_ERR_INVALID_ARG;
     const uint32_t seed = s_ui.random_state ? s_ui.random_state : 0x1EAF2026u;
     decision_locale_load();
-    s_lang_picked = false;
     s_ui = (decision_ui_t){.ui = ui, .category = DECISION_FOOD,
-                           .random_state = seed, .splash = false};
+                           .random_state = seed, .splash = false,
+                           .home_setup_pending = true};
     for (unsigned i = 0; i < SLOT_COUNT; ++i) s_ui.cards[i] = ESP_GSP_WIDGET_NONE;
     s_ui.selection_line = ESP_GSP_WIDGET_NONE;
     decision_feedback_init();
@@ -712,7 +699,7 @@ esp_gsp_err_t decision_ui_init(esp_gsp_handle_t ui)
     remember(esp_gsp_set_press_feedback_enabled(ui, false));
     s_ui.timer = esp_gsp_timer_create(ui, DRAW_TICK_MS, app_tick, NULL);
     if (!s_ui.timer) remember(ESP_GSP_ERR_NO_MEM);
-    remember(esp_gsp_goto_scene(ui, SCENE_LANGUAGE, ESP_GSP_NO_TRANSITION));
+    remember(esp_gsp_goto_scene(ui, SCENE_HOME, ESP_GSP_NO_TRANSITION));
     return s_ui.last_error;
 }
 
@@ -721,6 +708,15 @@ void decision_ui_seed(unsigned int seed) { s_ui.random_state = seed ? seed : 0x1
 void decision_ui_request_home(void)
 {
     if (s_ui.ui) show_home(s_ui.ui);
+}
+
+void decision_ui_request_language(void)
+{
+    if (!s_ui.ui) return;
+    s_ui.spinning = false;
+    s_ui.settling = false;
+    s_ui.splash = false;
+    remember(esp_gsp_goto_scene(s_ui.ui, SCENE_LANGUAGE, ESP_GSP_NO_TRANSITION));
 }
 
 void decision_ui_deinit(esp_gsp_handle_t ui)

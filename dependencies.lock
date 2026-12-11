@@ -36,7 +36,7 @@ dependencies:
       public: true
       version: ^0.2
     source:
-      path: ../../submodule/esp-mosaico-bsp/components/esp-mosaico-bsp
+      path: third_party/esp-mosaico-bsp/components/esp-mosaico-bsp
       type: local
     targets:
     - esp32s31
@@ -54,7 +54,7 @@ dependencies:
       require: no
       version: 1.12.0
     source:
-      path: ../../submodule/esp-mosaico-utils/ESP-Iris/components/esp_iris
+      path: third_party/esp-mosaico-utils/ESP-Iris/components/esp_iris
       type: local
     version: 0.2.0
   espressif/bmi270_sensor:
@@ -134,7 +134,7 @@ dependencies:
   espressif/dhara:
     dependencies: []
     source:
-      path: ../../submodule/esp-mosaico-bsp/components/espressif__dhara
+      path: third_party/esp-mosaico-bsp/components/espressif__dhara
       type: local
     version: 1.1.0
   espressif/esp-gsp:
@@ -471,7 +471,7 @@ dependencies:
       require: public
       version: '>=5.0'
     source:
-      path: ../../submodule/esp-mosaico-bsp/components/espressif__spi_nand_flash
+      path: third_party/esp-mosaico-bsp/components/espressif__spi_nand_flash
       type: local
     version: 1.4.4
   espressif/tinyusb:
@@ -562,6 +562,6 @@ direct_dependencies:
 - espressif/esp-gsp
 - idf
 - lvgl/lvgl
-manifest_hash: 42ca0381ae3bc19e61664e0312b676c184f43923dc40d42a16767f4097e492bb
+manifest_hash: 11a5fb3ffcc83c8966505d8da9eb373eeb4c61a75f32209876feb7fc8fe87d96
 target: esp32s31
 version: 3.0.0

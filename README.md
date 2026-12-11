@@ -1,72 +1,100 @@
-# 别想了
+# Don't Think
 
-面向 ESP-Mosaico 的离线中文触屏决策小装置。轻触“吃什么 / 今天干嘛 /
-和朋友做什么 / 宅家做什么”，让横向抽卡动画替你完成小决定。
+[中文说明](README_CN.md)
 
-全部文案、活动、菜系与菜品均内置于固件；没有网络、账号、定位、广告或
-用户资料。单击实体 AI 键可随时返回首页。
+An offline touch decision toy for the ESP-Mosaico board. Tap “what to eat”,
+“what to do”, “with friends”, or “stay in”, and a sideways card draw makes the
+small choice. All copy, activities, cuisines, and dishes are in the firmware.
+There is no network, account, location, advertising, or user profile. The
+physical AI key returns to the home screen.
 
-## 结构
+The license is Apache-2.0. See [LICENSE](LICENSE).
 
-```text
-main/decision_data.c       所有可编辑的活动、菜系、菜品静态表
-main/decision_ui.c         GSP 状态机、抽卡定时器与页面流转
-main/decision_feedback.c   扬声器“叮”声与震动反馈（设备端）
-main/decision_device_input.c  AI 按键返回首页
-ui/scenes/                 启动、首页、抽卡、结果四个 GSP 场景
-ui/charset.txt             动态中文文本与 emoji 的字体字符集
-```
+## Hardware
 
-GSP 固定复用 11 张候选卡和轻量色彩图形；点击“开始抽取”时先确定最终结果，再以约 1.8 秒的
-高速滑动与渐慢落定动画准确停在金色选中线。落定阶段配有逐渐放缓的轻柔滴答声，目标卡片仅在
-停止时显示金色。动画期间不会动态创建卡片或分配业务内存。
+ESP-Mosaico, chip target `esp32s31`. ESP-IDF `>= 6.2`.
 
-## 编译
-
-此项目要求 ESP-IDF `>= 6.2` 并使用 `esp32s31` target。依赖由
-`idf_component.yml` 固定到 ESP-GSP 1.4.0 和 ESP-Mosaico 官方 BSP。
-
-```sh
-. /path/to/esp-idf/export.sh
-idf.py build
-```
-
-首次构建会下载受管组件。构建成功后，主要产物为：
+## Layout
 
 ```text
-build/biexiangliao.bin
-build/ui_apps.bin
+main/           application sources
+ui/scenes/      splash, home, draw, result, and language scenes
+components/     no extra local components; see components/README.md
+docs/build.md   build and install steps
+third_party/    pinned utils and BSP submodules
 ```
 
-离线中文字体子集与 GSP 场景被打包到标准的 `ui_apps` 分区；首次安装及任何
-UI 场景变更都必须执行系统更新。
+## Dependencies
 
-## PC 预览
+Tools and the BSP are submodules of this repository.
 
-在工作区根目录执行（先完成一次 `idf.py build`）：
+- `third_party/esp-mosaico-utils`: https://github.com/esp-mosaico/esp-mosaico-utils.git at `f58f4f9e5363f908b17a8e1ea8fdf4dd77561ef1`
+- `third_party/esp-mosaico-bsp`: https://github.com/esp-mosaico/esp-mosaico-bsp.git at `b17251faaa9ef904c8d8ad010759c63ff1f73ad0`
+
+`main/idf_component.yml` pins ESP-GSP `==1.4.0`, LVGL `==9.5.0`, and the
+submodule copies of `esp-mosaico-bsp` and `esp_iris` at `==0.2.0`.
 
 ```sh
-python3 submodule/esp-mosaico-utils/mosaico-tools/tools/gsp-sim/run.py projects/biexiangliao/ui/scenes/01_home.json --interactive
+git submodule update --init
 ```
 
-此预览会加载与设备相同的 `decision_ui.c` 后端，触摸首页卡片即可验证抽卡与
-结果流程。设备专属的扬声器、震动马达和 AI 按键在 PC 上为安全的空实现。
+## Configure
 
-## 安装到 ESP-Mosaico
+Configuration defaults are `sdkconfig.defaults` and
+`sdkconfig.application.defaults`. The chip target is set on the build command
+below so an existing `IDF_TARGET` in the shell is not reused.
 
-请从工作区根目录运行，常规设备操作始终经 ESP-Iris：
+`ESP_IRIS_PYTHON` must point at an interpreter prepared for this repository.
+Python 3.8 or newer is required. From the repository root:
+
+Windows:
+
+```bat
+python -m venv .venv
+.venv\Scripts\python -m pip install -r third_party\esp-mosaico-utils\ESP-Iris\components\esp_iris\tools\requirements.lock
+set ESP_IRIS_PYTHON=%CD%\.venv\Scripts\python.exe
+```
+
+POSIX:
 
 ```sh
-# 新设备或 Recovery 状态未知时，仅需先执行一次
-python mosaico.py recover
-
-# 首装，或本项目 UI/分区资源变化时
-python mosaico.py iris system-update --project projects/biexiangliao
-
-# 仅修改 C 代码、且设备分区及 ui_apps 已匹配时
-python mosaico.py iris app-update --project projects/biexiangliao
+python3 -m venv .venv
+.venv/bin/python -m pip install -r third_party/esp-mosaico-utils/ESP-Iris/components/esp_iris/tools/requirements.lock
+export ESP_IRIS_PYTHON="$PWD/.venv/bin/python"
 ```
 
-可用 `python mosaico.py iris list` 获取当前设备；运行时需要观察屏幕或操作记录时，
-使用 Gateway Web workbench，并确认它与 CLI 显示相同的 Device ID、Boot ID 和记录。
-安装后请实际验证：首页触摸、两层“吃什么”选择、抽卡震动和提示音、AI 键返回。
+## Build
+
+From the repository root, after the ESP-IDF environment is exported:
+
+```sh
+idf.py -DIDF_TARGET=esp32s31 -DESP_IRIS_PYTHON=%ESP_IRIS_PYTHON% build system-update-bundle
+```
+
+On a POSIX shell, pass `-DESP_IRIS_PYTHON="$ESP_IRIS_PYTHON"`.
+
+The installable package is `build/biexiangliao-system-update.irisfw`. The same
+steps are written in [docs/build.md](docs/build.md).
+
+## Install on a device that already runs Vibe Mode
+
+Use the ESP-Iris tool inside the utils submodule. This writes the application
+and `ui_apps`. It does not replace the Vibe Mode firmware.
+
+```bat
+%ESP_IRIS_PYTHON% third_party\esp-mosaico-utils\ESP-Iris\components\esp_iris\tools\esp_iris.py web
+%ESP_IRIS_PYTHON% third_party\esp-mosaico-utils\ESP-Iris\components\esp_iris\tools\esp_iris.py ctl devices
+%ESP_IRIS_PYTHON% third_party\esp-mosaico-utils\ESP-Iris\components\esp_iris\tools\esp_iris.py ctl system-update DEVICE_ID build\biexiangliao-system-update.irisfw --wait
+```
+
+Replace `DEVICE_ID` with an id from `ctl devices`.
+
+## PC preview
+
+After one `idf.py build`, from this repository root:
+
+```sh
+python3 third_party/esp-mosaico-utils/mosaico-tools/tools/gsp-sim/run.py ui/scenes/01_home.json --interactive
+```
+
+Speaker, vibration, and the AI key are inert in the PC preview.

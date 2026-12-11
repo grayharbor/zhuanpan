@@ -11,8 +11,8 @@ if(NOT SDKCONFIG_DEFAULTS)
         "sdkconfig.defaults;sdkconfig.application.defaults")
 endif()
 
-# Current utils layout: tools live in mosaico-tools, not the vibe repo root.
-set(MOSAICO_UTILS_ROOT "${CMAKE_CURRENT_LIST_DIR}/../../submodule/esp-mosaico-utils")
+# Tools live in this repository's utils submodule.
+set(UTILS_DIR "${CMAKE_CURRENT_LIST_DIR}/third_party/esp-mosaico-utils")
 
 # ESP-GSP packs scenes with a standalone gspc, not the old Python SDK.
 if(NOT GSPC_EXECUTABLE AND DEFINED ENV{GSPC_EXECUTABLE}
@@ -23,14 +23,14 @@ if(NOT GSPC_EXECUTABLE)
     find_program(MOSAICO_GSPC_PYTHON NAMES python3 python REQUIRED)
     execute_process(
         COMMAND "${MOSAICO_GSPC_PYTHON}"
-            "${MOSAICO_UTILS_ROOT}/mosaico-tools/tools/gsp-sim/fetch_gspc.py"
+            "${UTILS_DIR}/mosaico-tools/tools/gsp-sim/fetch_gspc.py"
         OUTPUT_VARIABLE GSPC_EXECUTABLE
         OUTPUT_STRIP_TRAILING_WHITESPACE
         RESULT_VARIABLE MOSAICO_GSPC_RESULT)
     if(NOT MOSAICO_GSPC_RESULT EQUAL 0 OR GSPC_EXECUTABLE STREQUAL "")
         message(FATAL_ERROR
             "Could not resolve GSPC_EXECUTABLE. Run "
-            "python3 submodule/esp-mosaico-utils/mosaico-tools/tools/gsp-sim/fetch_gspc.py "
+            "python3 third_party/esp-mosaico-utils/mosaico-tools/tools/gsp-sim/fetch_gspc.py "
             "or set GSPC_EXECUTABLE.")
     endif()
 endif()
@@ -39,11 +39,11 @@ set(GSPC_EXECUTABLE "${GSPC_EXECUTABLE}" CACHE FILEPATH
 set(ENV{GSPC_EXECUTABLE} "${GSPC_EXECUTABLE}")
 
 set(EXTRA_COMPONENT_DIRS
-    "${MOSAICO_UTILS_ROOT}/mosaico-tools/components/esp_mosaico_app_recovery")
+    "${UTILS_DIR}/mosaico-tools/components/esp_mosaico_app_recovery")
 
-include("${MOSAICO_UTILS_ROOT}/mosaico-tools/cmake/mosaico_application.cmake")
+include("${UTILS_DIR}/mosaico-tools/cmake/mosaico_application.cmake")
 
 include($ENV{IDF_PATH}/tools/cmake/project.cmake)
 project(biexiangliao VERSION 1.0.0)
 
-include("${MOSAICO_UTILS_ROOT}/mosaico-tools/cmake/system_update.cmake")
+include("${UTILS_DIR}/mosaico-tools/cmake/system_update.cmake")

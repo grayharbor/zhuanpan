@@ -2,7 +2,7 @@
   "screen":"home", "w":480, "h":480, "screen_bg":"#F8F2E8", "font":"../fonts/NotoSansSC-Regular.ttf", "default_font_size":20, "swipe":false,
   "objects":[
     {"type":"image","parent":-1,"x":0,"y":0,"w":480,"h":480,"image":"../assets/home_background.jpg","codec":"jpeg","quality":84,"name":"home_background","bind":"home_background","bind_target":"visible"},
-    {"type":"image","parent":-1,"x":0,"y":0,"w":480,"h":480,"image":"../assets/home_background_en.jpg","codec":"jpeg","quality":84,"name":"home_background_en","hidden":true},
+    {"type":"image","parent":-1,"x":0,"y":0,"w":480,"h":480,"image":"../assets/home_background_en.jpg","codec":"jpeg","quality":84,"name":"home_background_en","hidden":true,"bind":"home_background_en","bind_target":"visible"},
     {"type":"rect","parent":-1,"x":18,"y":158,"w":220,"h":150,"radius":28,"bg_color":"#00000000","opacity":0,"name":"pick_food","callback":"pick_food"},
     {"type":"rect","parent":-1,"x":242,"y":158,"w":220,"h":150,"radius":28,"bg_color":"#00000000","opacity":0,"name":"pick_activity","callback":"pick_activity"},
     {"type":"rect","parent":-1,"x":18,"y":310,"w":220,"h":150,"radius":28,"bg_color":"#00000000","opacity":0,"name":"pick_friends","callback":"pick_friends"},

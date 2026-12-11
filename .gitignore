@@ -1,5 +1,6 @@
 build/
 .gateway/
+.venv/
 managed_components/
 .vscode/
 sdkconfig

@@ -732,7 +732,9 @@
       "h": 112,
       "image": "../assets/gogogo_sticker_en.png",
       "hidden": true,
-      "name": "toast_sticker_en"
+      "name": "toast_sticker_en",
+      "bind": "toast_sticker_en",
+      "bind_target": "visible"
     }
   ]
 }
